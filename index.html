@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.5, user-scalable=yes">
+    <title>Menudeo de Drogas · IVASPE BS62</title>
+    <style>
+        /* === RESET Y FUENTES === */
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background: #f0f2f5;
+            padding: 16px;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            line-height: 1.5;
+        }
+        .container {
+            max-width: 950px;
+            width: 100%;
+            background: white;
+            border-radius: 36px 36px 28px 28px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+            padding: 28px 22px;
+            border-top: 8px solid #d97706;
+        }
+        /* === CABECERA === */
+        h1 {
+            font-size: 2.1rem;
+            font-weight: 700;
+            color: #92400e;
+            letter-spacing: -0.5px;
+            margin-bottom: 6px;
+        }
+        .badge {
+            background: linear-gradient(145deg, #d97706, #b45309);
+            color: white;
+            padding: 14px 22px;
+            border-radius: 60px;
+            font-size: 1.25rem;
+            font-weight: 600;
+            display: inline-block;
+            margin-top: 8px;
+            box-shadow: 0 6px 0 #7b341e;
+        }
+        .progreso-card {
+            background: #fef3c7;
+            padding: 20px;
+            border-radius: 30px;
+            margin: 25px 0 20px;
+            border: 1px solid #fbbf24;
+        }
+        .progreso-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: 600;
+            color: #92400e;
+            margin-bottom: 10px;
+        }
+        .barra-fondo {
+            background: #fde68a;
+            height: 16px;
+            border-radius: 40px;
+            overflow: hidden;
+        }
+        .barra-llena {
+            background: #2b7a4b;
+            height: 16px;
+            width: 0%;
+            border-radius: 40px;
+            transition: width 0.35s;
+        }
+        /* === TARJETAS DE PREGUNTA === */
+        .question-box {
+            background: white;
+            border: 1.5px solid #fbbf24;
+            border-radius: 28px;
+            padding: 24px 22px;
+            margin-bottom: 28px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.02);
+        }
+        .q-header {
+            display: flex;
+            align-items: baseline;
+            margin-bottom: 20px;
+            background: #fef3c7;
+            padding: 12px 18px;
+            border-radius: 40px;
+        }
+        .q-num {
+            background: #d97706;
+            color: white;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.4rem;
+            margin-right: 18px;
+            flex-shrink: 0;
+        }
+        .q-text {
+            font-weight: 700;
+            font-size: 1.08rem;
+            color: #7b341e;
+        }
+        .opciones {
+            margin-left: 12px;
+        }
+        .opcion {
+            display: flex;
+            align-items: baseline;
+            background: #fef9e7;
+            padding: 16px 20px;
+            margin-bottom: 12px;
+            border-radius: 22px;
+            border: 1.5px solid transparent;
+            transition: 0.15s;
+            cursor: pointer;
+        }
+        .opcion:hover {
+            background: #feebc0;
+            border-color: #f59e0b;
+        }
+        .opcion.selected {
+            background: #fedf9e;
+            border: 2.2px solid #d97706;
+        }
+        .opcion input[type="radio"] {
+            margin-right: 18px;
+            transform: scale(1.25);
+            accent-color: #d97706;
+            flex-shrink: 0;
+        }
+        .option-text {
+            font-size: 1rem;
+            color: #5c3c1a;
+            line-height: 1.45;
+        }
+        /* === BOTONES GRANDES TÁCTILES === */
+        .acciones {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin: 40px 0 20px;
+        }
+        .btn {
+            border: none;
+            padding: 18px 25px;
+            border-radius: 100px;
+            font-weight: 700;
+            font-size: 1.1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            background: white;
+            border: 2px solid transparent;
+            transition: 0.2s;
+            flex: 1 1 200px;
+            cursor: pointer;
+        }
+        .btn-corregir {
+            background: #1f8a5c;
+            color: white;
+            box-shadow: 0 7px 0 #0f5132;
+        }
+        .btn-corregir:active { transform: translateY(4px); box-shadow: 0 3px 0 #0f5132; }
+        .btn-revisar {
+            background: #d97706;
+            color: white;
+            box-shadow: 0 7px 0 #92400e;
+        }
+        .btn-revisar:active { transform: translateY(4px); box-shadow: 0 3px 0 #92400e; }
+        .btn-reiniciar {
+            background: #bc3b2b;
+            color: white;
+            box-shadow: 0 7px 0 #75281e;
+        }
+        .btn-reiniciar:active { transform: translateY(4px); box-shadow: 0 3px 0 #75281e; }
+
+        /* === PANEL DE RESULTADOS === */
+        .resultados {
+            background: #fefdf6;
+            border-left: 12px solid #d97706;
+            border-radius: 28px;
+            padding: 28px 22px;
+            margin-top: 30px;
+            display: none;
+        }
+        .puntuacion {
+            background: #d97706;
+            color: white;
+            width: 140px;
+            height: 140px;
+            border-radius: 50%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 25px;
+            font-weight: 700;
+        }
+        .puntuacion span {
+            font-size: 3.5rem;
+            line-height: 1;
+        }
+        .review-item {
+            background: white;
+            border-radius: 22px;
+            padding: 22px;
+            margin-top: 20px;
+            border-left: 8px solid;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.02);
+        }
+        .review-correct { border-left-color: #2b7a4b; background: #ebfff1; }
+        .review-incorrect { border-left-color: #c23b2b; background: #ffeceb; }
+        .review-unanswered { border-left-color: #d18a2c; background: #fff5e2; }
+        .correct { color: #1f8a5c; font-weight: 700; }
+        .incorrect { color: #bc3b2b; font-weight: 700; }
+        .unanswered { color: #b36b1e; font-weight: 700; }
+        footer {
+            margin-top: 40px;
+            text-align: center;
+            color: #5e727c;
+            border-top: 1px solid #fbbf24;
+            padding-top: 20px;
+            font-size: 0.95rem;
+        }
+        /* === MÓVIL EXTRA === */
+        @media (max-width: 550px) {
+            .container { padding: 20px 14px; }
+            .q-num { width: 40px; height: 40px; font-size: 1.25rem; }
+            .opcion { padding: 14px; }
+            .btn { font-size: 1rem; padding: 16px 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="container">
+
+    <!-- CABECERA -->
+    <div style="text-align: center;">
+        <h1>💊 IVASPE 62</h1>
+        <div class="badge">MENUDEO DE DROGAS · 20 PREGUNTAS</div>
+    </div>
+
+    <!-- BARRA DE PROGRESO -->
+    <div class="progreso-card">
+        <div class="progreso-header">
+            <span id="respondidas">0</span> / 20 contestadas
+            <span id="porcentaje">0%</span>
+        </div>
+        <div class="barra-fondo">
+            <div class="barra-llena" id="barraProgreso"></div>
+        </div>
+    </div>
+
+    <!-- CONTENEDOR DE PREGUNTAS (se genera con JS) -->
+    <div id="listaPreguntas"></div>
+
+    <!-- BOTONES PRINCIPALES -->
+    <div class="acciones">
+        <button class="btn btn-corregir" id="btnCorregir">✅ CORREGIR</button>
+        <button class="btn btn-revisar" id="btnRevisar">🔍 VER RESPUESTAS</button>
+        <button class="btn btn-reiniciar" id="btnReiniciar">🔄 REINICIAR</button>
+    </div>
+
+    <!-- PANEL DE RESULTADOS Y REVISIÓN -->
+    <div class="resultados" id="panelResultados">
+        <div class="puntuacion">
+            <span id="aciertosNum">0</span>
+            <span style="font-size:1.3rem;">/20</span>
+        </div>
+        <div id="revisionHTML"></div>
+    </div>
+
+    <footer>
+        <p>📘 Menudeo de Drogas · 1er Parcial · Basado en negritas del documento oficial</p>
+    </footer>
+</div>
+
+<script>
+    // -------------------------------------------------------------
+    //  BASE DE DATOS: 20 PREGUNTAS DE MENUDEO DE DROGAS (MD)
+    //  RESPUESTA CORRECTA = LA QUE APARECE EN NEGRITA EN EL TEXTO
+    // -------------------------------------------------------------
+    const preguntas = [
+        {
+            id: "MD1",
+            texto: "1. ¿Qué sustancia podremos obtener del 'papaver somníferum'?",
+            opciones: [
+                "A. Heroína",
+                "B. Marihuana",
+                "C. Alcohol etílico",
+                "D. Cocaína"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "MD2",
+            texto: "2. ¿De qué planta podremos obtener el cornezuelo, hongo utilizado para la elaboración del LSD?",
+            opciones: [
+                "A. Cáñamo",
+                "B. Amapola",
+                "C. Centeno",
+                "D. Opio"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD3",
+            texto: "3. Dentro de la clasificación de las drogas por su origen, la cocaína es una droga:",
+            opciones: [
+                "A. Natural",
+                "B. Original",
+                "C. Semisintética",
+                "D. Sintética"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD4",
+            texto: "4. Tolerancia de las drogas que según la OMS presenta la cocaína:",
+            opciones: [
+                "A. Alta",
+                "B. Media",
+                "C. Baja",
+                "D. Nula"
+            ],
+            correcta: "d"
+        },
+        {
+            id: "MD5",
+            texto: "5. El síndrome de abstinencia o mono:",
+            opciones: [
+                "A. Es un tipo de dependencia física.",
+                "B. Es un tipo de dependencia psíquica.",
+                "C. Ambas son correctas.",
+                "D. Ninguna es correcta."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "MD6",
+            texto: "6. Tipos de consumidores:",
+            opciones: [
+                "A. El consumidor ocasional",
+                "B. El consumidor regular o social integra los actos de consumo en su vida diaria.",
+                "C. El consumidor experimental",
+                "D. El consumidor compulsivo"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "MD7",
+            texto: "7. La tolerancia inversa es:",
+            opciones: [
+                "A. La reducción de efectos de una droga por su consumo veloz.",
+                "B. Estado en el que se producen los mismos efectos con dosis mayores.",
+                "C. Estado en el que se producen los mismos efectos con dosis menores.",
+                "D. Estado de adaptación caracterizada por la disminución de respuesta a una misma cantidad de droga."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD8",
+            texto: "8. ¿Con qué cantidad se podría considerar delito de tráfico de drogas?:",
+            opciones: [
+                "A. 7,5 gramos de cocaína.",
+                "B. 45g de marihuana.",
+                "C. 1g de heroína.",
+                "D. 5g de cocaína."
+            ],
+            correcta: "a"
+        },
+        {
+            id: "MD9",
+            texto: "9. Plantación de marihuana visible al público ¿podrán detener o sancionar?",
+            opciones: [
+                "A. Según el caso (puede constituir infracción penal, administrativa o ambas).",
+                "B. No, nunca",
+                "C. Sí, siempre",
+                "D. Solo si hay denuncia"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "MD10",
+            texto: "10. Indicios por los que se trata de un delito de la sala 2ª:",
+            opciones: [
+                "A. Tenencia para consumo",
+                "B. Corte y pesaje",
+                "C. Consumo en vía pública",
+                "D. Pequeñas cantidades"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "MD11",
+            texto: "11. Según la disposición adicional 5ª para que un menor pueda sustituir la multa por un tratamiento o rehabilitación, requerirá que lo solicite:",
+            opciones: [
+                "A. El menor",
+                "B. Representantes legales",
+                "C. Ambas partes (menor y representantes legales)",
+                "D. No se puede sustituir"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD12",
+            texto: "12. ¿Qué droga tiene consideración de provocar un grave riesgo para la salud?",
+            opciones: [
+                "A. Cannabis",
+                "B. Cocaína",
+                "C. Hachís",
+                "D. Aceite de cannabis"
+            ],
+            correcta: "b"
+        },
+        {
+            id: "MD13",
+            texto: "13. Según la LO 4/2015, de Protección de la Seguridad Ciudadana, ¿se castiga el consumo de droga en la vía pública?",
+            opciones: [
+                "A. Sí, siendo una falta grave",
+                "B. Sí, siendo una falta grave recogida en el artículo 36.16.",
+                "C. Sí, siendo una falta grave recogida en el artículo 36.19.",
+                "D. Sí, siendo una falta muy grave."
+            ],
+            correcta: "b"
+        },
+        {
+            id: "MD14",
+            texto: "14. Al proceder a la identificación de un ciudadano sorprendido consumiendo drogas ilegales en la vía pública, el mismo se encuentra indocumentado y no es posible su identificación con los medios que se poseen en el lugar, es trasladado a dependencias oficiales más próximas para su completa identificación y la elaboración de la correspondiente denuncia y podremos...:",
+            opciones: [
+                "A. Practicarle desnudo integral para localizar más drogas",
+                "B. Tenerlo hasta 72h para poder identificarlo completamente",
+                "C. Identificarlo en el tiempo mínimo imprescindible y en todo caso, sin superar las seis horas.",
+                "D. Leerle sus derechos al ser privado de libertad."
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD15",
+            texto: "15. Como norma general, el cacheo se realizará:",
+            opciones: [
+                "A. Por la persona que designe el sujeto",
+                "B. Por cualquier persona.",
+                "C. Por personas del mismo sexo",
+                "D. Ninguna es correcta"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD16",
+            texto: "16. La cocaína:",
+            opciones: [
+                "A. Presenta alta tolerancia",
+                "B. Presenta tolerancia media",
+                "C. Presenta baja tolerancia",
+                "D. No presenta tolerancia"
+            ],
+            correcta: "d"
+        },
+        {
+            id: "MD17",
+            texto: "17. ART.36.17 Ley 4/2015:",
+            opciones: [
+                "A. Regula el consumo en lugares públicos",
+                "B. Regula la tenencia ilícita",
+                "C. Regla sobre 'kunda'",
+                "D. Regula el tráfico de drogas"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD18",
+            texto: "18. ¿Qué droga estimulante es depresora del SNC?",
+            opciones: [
+                "A. Heroína",
+                "B. Cocaína",
+                "C. Anfetaminas",
+                "D. Ácido lisérgico"
+            ],
+            correcta: "a"
+        },
+        {
+            id: "MD19",
+            texto: "19. ¿De qué planta podremos obtener el cornezuelo, hongo utilizado para la elaboración del LSD?",
+            opciones: [
+                "A. Cáñamo",
+                "B. Amapola",
+                "C. Centeno",
+                "D. Opio"
+            ],
+            correcta: "c"
+        },
+        {
+            id: "MD20",
+            texto: "20. Clasificación de las drogas por su origen:",
+            opciones: [
+                "A. Naturales, químicas y sintéticas",
+                "B. Químicas, naturales y semisintéticas.",
+                "C. Químicas, naturales y sintéticas",
+                "D. Naturales, semisintéticas y sintéticas"
+            ],
+            correcta: "d"
+        }
+    ];
+
+    // -------------------------------
+    //  LÓGICA DE LA APLICACIÓN
+    // -------------------------------
+    const totalPreg = preguntas.length;
+    let respuestasUsuario = {};
+
+    // Inicializa respuestas a null
+    function inicializarRespuestas() {
+        preguntas.forEach(p => respuestasUsuario[p.id] = null);
+    }
+    inicializarRespuestas();
+
+    // Renderiza todas las preguntas en el DOM
+    function renderPreguntas() {
+        const contenedor = document.getElementById('listaPreguntas');
+        contenedor.innerHTML = '';
+
+        preguntas.forEach((p, idx) => {
+            const divQ = document.createElement('div');
+            divQ.className = 'question-box';
+
+            // Cabecera con número
+            const header = document.createElement('div');
+            header.className = 'q-header';
+            header.innerHTML = `<span class="q-num">${idx+1}</span>
+                                <span class="q-text">${p.texto}</span>`;
+            divQ.appendChild(header);
+
+            // Opciones
+            const opcionesDiv = document.createElement('div');
+            opcionesDiv.className = 'opciones';
+
+            p.opciones.forEach((opt, optIndex) => {
+                const letra = String.fromCharCode(97 + optIndex);
+                const optDiv = document.createElement('div');
+                optDiv.className = 'opcion';
+                optDiv.id = `opc-${p.id}-${letra}`;
+
+                const label = document.createElement('label');
+                label.style.display = 'flex';
+                label.style.width = '100%';
+                label.style.alignItems = 'flex-start';
+
+                const radio = document.createElement('input');
+                radio.type = 'radio';
+                radio.name = p.id;
+                radio.value = letra;
+                radio.dataset.preguntaId = p.id;
+
+                const spanOpt = document.createElement('span');
+                spanOpt.className = 'option-text';
+                spanOpt.innerText = opt;
+
+                label.appendChild(radio);
+                label.appendChild(spanOpt);
+                optDiv.appendChild(label);
+                opcionesDiv.appendChild(optDiv);
+            });
+            divQ.appendChild(opcionesDiv);
+            contenedor.appendChild(divQ);
+        });
+    }
+
+    // Actualiza barra de progreso
+    function actualizarProgreso() {
+        let contestadas = Object.values(respuestasUsuario).filter(r => r !== null).length;
+        let porcent = (contestadas / totalPreg) * 100;
+        document.getElementById('respondidas').innerText = contestadas;
+        document.getElementById('porcentaje').innerText = Math.round(porcent) + '%';
+        document.getElementById('barraProgreso').style.width = porcent + '%';
+    }
+
+    // Escucha cambios en los radios
+    function escucharRadios() {
+        document.addEventListener('change', function(e) {
+            if (e.target.type === 'radio') {
+                const pregId = e.target.dataset.preguntaId;
+                const valor = e.target.value;
+                respuestasUsuario[pregId] = valor;
+
+                document.querySelectorAll(`input[name="${pregId}"]`).forEach(input => {
+                    const padre = input.closest('.opcion');
+                    if (padre) padre.classList.remove('selected');
+                });
+                const opcionSel = e.target.closest('.opcion');
+                if (opcionSel) opcionSel.classList.add('selected');
+
+                actualizarProgreso();
+            }
+        });
+    }
+
+    // Corregir: calcula aciertos
+    function corregirExamen() {
+        let aciertos = 0, fallos = 0, nulas = 0;
+        preguntas.forEach(p => {
+            const userResp = respuestasUsuario[p.id];
+            if (!userResp) nulas++;
+            else if (userResp === p.correcta) aciertos++;
+            else fallos++;
+        });
+        return { aciertos, fallos, nulas };
+    }
+
+    // Muestra resultados y revisión detallada
+    function mostrarResultados() {
+        const res = corregirExamen();
+        document.getElementById('aciertosNum').innerText = res.aciertos;
+        document.getElementById('panelResultados').style.display = 'block';
+
+        let htmlRevision = '<h3 style="margin-bottom:16px;color:#92400e;">📋 REVISIÓN DETALLADA</h3>';
+        preguntas.forEach((p, idx) => {
+            const user = respuestasUsuario[p.id];
+            const esCorrecto = user === p.correcta;
+            let claseEstado = 'review-unanswered';
+            let textoEstado = '⏳ Sin responder';
+            if (user) {
+                if (esCorrecto) { claseEstado = 'review-correct'; textoEstado = '✅ Correcta'; }
+                else { claseEstado = 'review-incorrect'; textoEstado = '❌ Incorrecta'; }
+            }
+            const idxCorrecta = p.correcta.charCodeAt(0) - 97;
+            const textCorrecto = p.opciones[idxCorrecta] || '';
+
+            let textUsuario = 'No respondida';
+            if (user) {
+                const idxUser = user.charCodeAt(0) - 97;
+                textUsuario = p.opciones[idxUser] || user;
+            }
+
+            htmlRevision += `<div class="review-item ${claseEstado}">
+                <div style="display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;">
+                    <strong style="font-size:1.05rem;">${idx+1}. ${p.texto}</strong>
+                    <span style="font-weight:700;">${textoEstado}</span>
+                </div>
+                <div style="margin-top:12px; padding-left:6px;">
+                    <div><span style="font-weight:600;">Tu respuesta:</span> ${textUsuario}</div>
+                    <div><span style="font-weight:600; color:#d97706;">Correcta:</span> ${textCorrecto}</div>
+                </div>
+            </div>`;
+        });
+        document.getElementById('revisionHTML').innerHTML = htmlRevision;
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // Reiniciar todo
+    function reiniciarExamen() {
+        inicializarRespuestas();
+        document.querySelectorAll('input[type="radio"]').forEach(r => {
+            r.checked = false;
+            const optPadre = r.closest('.opcion');
+            if (optPadre) optPadre.classList.remove('selected');
+        });
+        document.getElementById('panelResultados').style.display = 'none';
+        actualizarProgreso();
+    }
+
+    // Modo revisión
+    function modoRevision() {
+        mostrarResultados();
+    }
+
+    // INICIALIZAR
+    function iniciarApp() {
+        renderPreguntas();
+        escucharRadios();
+        actualizarProgreso();
+
+        document.getElementById('btnCorregir').addEventListener('click', mostrarResultados);
+        document.getElementById('btnReiniciar').addEventListener('click', reiniciarExamen);
+        document.getElementById('btnRevisar').addEventListener('click', modoRevision);
+    }
+
+    window.addEventListener('DOMContentLoaded', iniciarApp);
+</script>
+</body>
+</html>
